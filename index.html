@@ -2,7 +2,7 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
     <title>小勇士数学冒险 - 外公点赞版</title>
     <script src="https://cdn.jsdelivr.net/npm/canvas-confetti@1.5.1/dist/confetti.browser.min.js"></script>
     <style>
@@ -14,121 +14,75 @@
         }
 
         body {
-            font-family: 'PingFang SC', "Microsoft YaHei", sans-serif;
+            font-family: 'PingFang SC', sans-serif;
             background-color: var(--bg-sky);
             margin: 0;
             display: flex;
             flex-direction: column;
             height: 100vh;
-            align-items: center;
+            /* 适配苹果底部横条的关键 */
+            padding-bottom: env(safe-area-inset-bottom);
+            box-sizing: border-box;
             overflow: hidden;
-            touch-action: manipulation;
         }
 
-        /* 顶部状态栏 */
         #header {
-            width: 100%;
-            max-width: 500px;
-            padding: 15px;
+            padding: 10px;
             display: flex;
             justify-content: space-around;
             background: white;
-            border-bottom-left-radius: 20px;
-            border-bottom-right-radius: 20px;
-            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
-            font-size: 1.1rem;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
             font-weight: bold;
-            z-index: 10;
         }
 
-        /* 题目区域 */
         #quiz-container {
             flex: 1;
             display: flex;
             flex-direction: column;
             justify-content: center;
             align-items: center;
-            width: 100%;
+            padding: 10px;
         }
 
         #question-card {
             background: white;
-            padding: 40px 20px;
-            border-radius: 40px;
-            box-shadow: 0 15px 0px #BDC3C7;
+            padding: 20px;
+            border-radius: 30px;
+            box-shadow: 0 10px 0px #BDC3C7;
             text-align: center;
-            min-width: 280px;
-            border: 8px solid var(--accent-color);
-            position: relative;
+            width: 85%;
+            border: 6px solid var(--accent-color);
         }
 
-        #equation {
-            font-size: 4rem;
-            margin: 0;
-            color: #2C3E50;
-        }
+        #equation { font-size: 3.5rem; color: #2C3E50; margin: 0; }
+        #user-input { font-size: 3.5rem; height: 60px; color: var(--primary-color); border-bottom: 4px dashed #DDD; }
 
-        #user-input {
-            font-size: 4.5rem;
-            height: 80px;
-            color: var(--primary-color);
-            border-bottom: 5px dashed #DDD;
-            margin-top: 10px;
-            font-family: 'Courier New', Courier, monospace;
-        }
-
-        /* 交互式键盘 */
         #keyboard {
             display: grid;
             grid-template-columns: repeat(3, 1fr);
-            gap: 12px;
-            padding: 20px;
-            background: #f0f0f0;
-            width: 100%;
-            max-width: 500px;
-            border-radius: 30px 30px 0 0;
-            box-shadow: 0 -5px 20px rgba(0,0,0,0.05);
+            gap: 8px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 20px 20px 0 0;
         }
 
         .btn {
             background: white;
             border: none;
-            padding: 20px;
-            font-size: 1.8rem;
+            padding: 15px; /* 缩小高度 */
+            font-size: 1.5rem;
             font-weight: bold;
-            border-radius: 15px;
-            box-shadow: 0 5px 0 #CCC;
-            cursor: pointer;
-            transition: all 0.1s;
-            -webkit-tap-highlight-color: transparent;
+            border-radius: 12px;
+            box-shadow: 0 4px 0 #CCC;
         }
 
-        .btn:active {
-            transform: translateY(4px);
-            box-shadow: none;
-            background: var(--accent-color);
-        }
+        .btn:active { transform: translateY(2px); box-shadow: none; background: var(--accent-color); }
+        .btn-del { background: #FF9F43; color: white; }
+        .btn-ok { background: var(--secondary-color); color: white; grid-column: span 2; }
 
-        .btn-del { background: #FF9F43; color: white; box-shadow: 0 5px 0 #E67E22; }
-        .btn-ok { background: var(--secondary-color); color: white; box-shadow: 0 5px 0 #3BA49E; grid-column: span 2; }
-
-        /* 结果弹窗 */
         #overlay {
-            display: none;
-            position: fixed;
-            top: 0; left: 0; width: 100%; height: 100%;
-            background: white; z-index: 100;
-            padding: 20px; box-sizing: border-box;
-            overflow-y: auto; text-align: center;
-        }
-
-        .wrong-item {
-            background: #FFF5F5;
-            padding: 10px;
-            margin: 10px 0;
-            border-radius: 10px;
-            color: #E74C3C;
-            font-size: 1.2rem;
+            display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%;
+            background: white; z-index: 100; padding: 20px; text-align: center; overflow-y: auto;
         }
     </style>
 </head>
@@ -157,7 +111,7 @@
     <button class="btn" onclick="typeIn(7)">7</button>
     <button class="btn" onclick="typeIn(8)">8</button>
     <button class="btn" onclick="typeIn(9)">9</button>
-    <button class="btn btn-del" onclick="backspace()">删</button>
+    <button class="btn btn-del" onclick="backspace()">删除</button>
     <button class="btn" onclick="typeIn(0)">0</button>
     <button class="btn btn-ok" onclick="submitAns()">确定</button>
 </div>
@@ -165,116 +119,72 @@
 <div id="overlay">
     <h1>🎈 挑战完成 🎈</h1>
     <div id="final-score" style="font-size: 2rem; color: var(--primary-color);"></div>
-    <div id="wrong-summary" style="margin-top: 20px; text-align: left; max-width: 400px; margin-left: auto; margin-right: auto;"></div>
+    <div id="wrong-summary"></div>
     <button onclick="location.reload()" style="margin-top:30px; padding:15px 40px; font-size:1.5rem; border-radius:50px; background:var(--secondary-color); color:white; border:none;">再玩一次</button>
 </div>
 
 <audio id="bgMusic" loop src="https://actions.google.com/sounds/v1/crowds/children_playing.ogg"></audio>
 
 <script>
-    let questions = [];
-    let curIdx = 0;
-    let score = 0;
-    let timeLeft = 900;
-    let wrongList = [];
-    let isMusicPlaying = false;
+    let questions = [], curIdx = 0, score = 0, timeLeft = 900, wrongList = [], isMusicPlaying = false;
 
-    // 核心逻辑：生成100题（含加减乘除）
     function initGame() {
+        const ops = ['+', '-', '*', '/'];
         for(let i=0; i<100; i++) {
-            let type = Math.floor(Math.random() * 4); // 0+, 1-, 2*, 3/
-            let a, b, q, ans;
-            
-            if(type === 0) { // 加法
-                a = Math.floor(Math.random() * 50) + 1;
-                b = Math.floor(Math.random() * 50) + 1;
-                ans = a + b; q = `${a} + ${b}`;
-            } else if(type === 1) { // 减法
-                a = Math.floor(Math.random() * 90) + 10;
-                b = Math.floor(Math.random() * a);
-                ans = a - b; q = `${a} - ${b}`;
-            } else if(type === 2) { // 乘法
-                a = Math.floor(Math.random() * 9) + 1;
-                b = Math.floor(Math.random() * 9) + 1;
-                ans = a * b; q = `${a} × ${b}`;
-            } else { // 除法
-                ans = Math.floor(Math.random() * 9) + 1;
-                b = Math.floor(Math.random() * 9) + 1;
-                a = ans * b; q = `${a} ÷ ${b}`;
-            }
-            questions.push({ q: q, a: ans });
+            let type = Math.floor(Math.random() * 4), a, b, ans, q;
+            if(type === 0) { a=rand(1,50); b=rand(1,50); ans=a+b; q=`${a}+${b}`; }
+            else if(type === 1) { a=rand(20,90); b=rand(1,a); ans=a-b; q=`${a}-${b}`; }
+            else if(type === 2) { a=rand(1,9); b=rand(1,9); ans=a*b; q=`${a}×${b}`; }
+            else { ans=rand(1,9); b=rand(1,9); a=ans*b; q=`${a}÷${b}`; }
+            questions.push({ q, a: ans });
         }
-        updateCard();
-        startTimer();
+        updateCard(); startTimer();
     }
-
-    function updateCard() {
+    function rand(min, max) { return Math.floor(Math.random() * (max - min + 1)) + min; }
+    function updateCard() { 
         document.getElementById('equation').innerText = questions[curIdx].q + " =";
         document.getElementById('user-input').innerText = "";
         document.getElementById('current-num').innerText = curIdx + 1;
     }
-
     function typeIn(n) {
-        if(!isMusicPlaying) { 
-            document.getElementById('bgMusic').play().catch(()=>{}); 
-            isMusicPlaying = true; 
-        }
-        let cur = document.getElementById('user-input').innerText;
-        if(cur.length < 3) document.getElementById('user-input').innerText += n;
+        if(!isMusicPlaying) { document.getElementById('bgMusic').play().catch(()=>{}); isMusicPlaying = true; }
+        if(document.getElementById('user-input').innerText.length < 3) document.getElementById('user-input').innerText += n;
     }
-
     function backspace() {
         let cur = document.getElementById('user-input').innerText;
         document.getElementById('user-input').innerText = cur.slice(0, -1);
     }
-
     function submitAns() {
-        let userVal = document.getElementById('user-input').innerText;
-        if(userVal === "") return;
-
-        let correctVal = questions[curIdx].a;
-        if(parseInt(userVal) === correctVal) {
-            score++;
-            document.getElementById('score').innerText = score;
-            if(score % 10 === 0) triggerSuccess();
+        let val = document.getElementById('user-input').innerText;
+        if(val === "") return;
+        if(parseInt(val) === questions[curIdx].a) {
+            score++; document.getElementById('score').innerText = score;
+            if(score % 10 === 0) {
+                confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+                const msg = new SpeechSynthesisUtterance("外公点赞");
+                msg.lang = 'zh-CN'; window.speechSynthesis.speak(msg);
+            }
         } else {
-            wrongList.push({q: questions[curIdx].q, correct: correctVal, mine: userVal});
+            wrongList.push({q: questions[curIdx].q, a: questions[curIdx].a, u: val});
         }
-
-        curIdx++;
-        if(curIdx < 100) updateCard(); else finishGame();
+        curIdx++; if(curIdx < 100) updateCard(); else finishGame();
     }
-
-    function triggerSuccess() {
-        // 烟花
-        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-        // 语音
-        const speech = new SpeechSynthesisUtterance("外公点赞");
-        speech.lang = 'zh-CN';
-        window.speechSynthesis.speak(speech);
-    }
-
     function startTimer() {
-        let timer = setInterval(() => {
-            timeLeft--;
-            let m = Math.floor(timeLeft / 60);
-            let s = timeLeft % 60;
-            document.getElementById('time-left').innerText = `${m}:${s<10?'0'+s:s}`;
-            if(timeLeft <= 0) { clearInterval(timer); finishGame(); }
+        setInterval(() => {
+            if(timeLeft > 0) {
+                timeLeft--;
+                let m = Math.floor(timeLeft/60), s = timeLeft%60;
+                document.getElementById('time-left').innerText = `${m}:${s<10?'0'+s:s}`;
+            }
         }, 1000);
     }
-
     function finishGame() {
         document.getElementById('overlay').style.display = 'block';
-        document.getElementById('final-score').innerText = `最终得分: ${score}`;
-        let summary = document.getElementById('wrong-summary');
-        summary.innerHTML = "<h3>错题回顾：</h3>";
-        if(wrongList.length === 0) summary.innerHTML += "<p>太棒了！全对！</p>";
-        wrongList.forEach(item => {
-            summary.innerHTML += `<div class="wrong-item">${item.q} = ${item.correct} (你写了 ${item.mine})</div>`;
-        });
+        document.getElementById('final-score').innerText = `得分: ${score}`;
+        let html = "<h3>错题：</h3>";
+        wrongList.forEach(w => html += `<p>${w.q} = ${w.a} (你写了 ${w.u})</p>`);
+        document.getElementById('wrong-summary').innerHTML = html;
     }
-
     window.onload = initGame;
 </script>
 </body>
